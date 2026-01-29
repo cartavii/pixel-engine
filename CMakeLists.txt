@@ -71,4 +71,5 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(pybind11)
 
 # Submodules
+add_subdirectory(Reactive)
 add_subdirectory(Graphics)
