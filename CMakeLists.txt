@@ -11,6 +11,14 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 include(FetchContent)
 
+# glm
+FetchContent_Declare(
+        glm
+        GIT_REPOSITORY https://github.com/g-truc/glm.git
+        GIT_TAG 1.0.1
+)
+FetchContent_MakeAvailable(glm)
+
 # GLFW
 FetchContent_Declare(
         glfw
@@ -74,4 +82,5 @@ FetchContent_MakeAvailable(pybind11)
 add_subdirectory(Reactive)
 add_subdirectory(Platform)
 add_subdirectory(Graphics)
+add_subdirectory(Resources)
 add_subdirectory(Sandbox)

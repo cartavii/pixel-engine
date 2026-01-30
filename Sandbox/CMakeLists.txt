@@ -21,4 +21,5 @@ target_link_libraries(Sandbox PRIVATE
         glfw
         glew
         imgui
+        glm::glm
 )

@@ -6,6 +6,11 @@
 namespace Graphics {
 class GRAPHICS_API GraphicsApi {
 public:
+    GraphicsApi(const GraphicsApi&) = delete;
+
+    static GraphicsApi& getInstance();
+
+private:
     GraphicsApi();
 };
 } // Graphics
