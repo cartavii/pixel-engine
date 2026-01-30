@@ -2,13 +2,7 @@
 #define REACTIVE_EVENTSYSTEM_HPP
 
 #include <functional>
-#include <map>
-#include <vector>
-#include <typeinfo>
-#include <memory>
-#include <mutex>
-#include <atomic>
-#include <any>
+#include <cstdint>
 
 namespace Reactive {
 

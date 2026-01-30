@@ -2,12 +2,20 @@
 #define REACTIVE_EVENTSYSTEM_INL
 
 #include <Reactive/EventSystem.hpp>
+#include <Reactive/Api.hpp>
+
+#include <map>
+#include <vector>
+#include <typeinfo>
+#include <memory>
+#include <mutex>
+#include <atomic>
 
 namespace Reactive {
 namespace Detail {
-class EventRegistry {
+class REACTIVE_API EventRegistry {
 public:
-    static EventRegistry& instance() {
+    static REACTIVE_API EventRegistry& instance() {
         static EventRegistry registry;
         return registry;
     }

@@ -9,16 +9,10 @@ file(GLOB_RECURSE REACTIVE_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/Include/Reactive/*.inl"
 )
 
-add_library(Reactive INTERFACE)
+add_library(Reactive SHARED ${REACTIVE_SOURCES} ${REACTIVE_HEADERS})
 
-target_include_directories(Reactive INTERFACE
+target_include_directories(Reactive PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Include
 )
 
-# Для компилирования cpp файлов (если потребуется)
-if(REACTIVE_SOURCES)
-    add_library(ReactiveImpl STATIC ${REACTIVE_SOURCES} ${REACTIVE_HEADERS})
-    target_include_directories(ReactiveImpl PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/Include
-    )
-endif()
+target_compile_definitions(Reactive PRIVATE REACTIVE_EXPORTS)
