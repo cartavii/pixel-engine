@@ -72,5 +72,6 @@ FetchContent_MakeAvailable(pybind11)
 
 # Submodules
 add_subdirectory(Reactive)
+add_subdirectory(Platform)
 add_subdirectory(Graphics)
 add_subdirectory(Sandbox)

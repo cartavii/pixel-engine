@@ -16,6 +16,7 @@ target_include_directories(Sandbox PRIVATE
 )
 
 target_link_libraries(Sandbox PRIVATE
+        Platform
         Graphics
         glfw
         glew

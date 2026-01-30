@@ -1,17 +1,13 @@
+#include "Platform/PlatformApi.hpp"
+#include "Graphics/GraphicsApi.hpp"
+
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
 #include <iostream>
 
 int main() {
-    if (!glfwInit()) {
-        std::cerr << "Failed to initialize GLFW\n";
-        return -1;
-    }
-
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    Platform::PlatformApi platformApi;
 
     GLFWwindow* window = glfwCreateWindow(800, 600, "GLFW + GLEW Example", nullptr, nullptr);
     if (!window) {
@@ -21,12 +17,7 @@ int main() {
     }
     glfwMakeContextCurrent(window);
 
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK) {
-        std::cerr << "Failed to initialize GLEW\n";
-        glfwTerminate();
-        return -1;
-    }
+    Graphics::GraphicsApi graphicsApi;
 
     glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
 
@@ -36,6 +27,5 @@ int main() {
         glfwSwapBuffers(window);
     }
 
-    glfwTerminate();
     return 0;
 }
