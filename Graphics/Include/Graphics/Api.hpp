@@ -9,7 +9,7 @@
     #define GRAPHICS_IMPORT
 #endif
 
-#ifdef REACTIVE_EXPORTS
+#ifdef GRAPHICS_EXPORTS
     #define GRAPHICS_API GRAPHICS_EXPORT
 #else
     #define GRAPHICS_API GRAPHICS_IMPORT

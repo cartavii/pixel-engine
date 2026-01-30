@@ -7,7 +7,7 @@
 namespace Graphics {
 class GRAPHICS_API VertexBuffer {
 public:
-    VertexBuffer(const float* vertices, size_t size);
+    VertexBuffer(const void* vertices, size_t size);
     ~VertexBuffer();
 
     VertexBuffer(const VertexBuffer&) = delete;

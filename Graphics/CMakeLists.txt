@@ -19,6 +19,8 @@ target_include_directories(Graphics PUBLIC
         ${stb_SOURCE_DIR}
 )
 
+target_compile_definitions(Graphics PRIVATE GRAPHICS_EXPORTS)
+
 target_link_libraries(Graphics PUBLIC
     glew
 )

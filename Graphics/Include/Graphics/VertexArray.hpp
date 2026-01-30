@@ -4,6 +4,9 @@
 #include "Graphics/Api.hpp"
 
 namespace Graphics {
+class BufferLayout;
+class VertexBuffer;
+
 class GRAPHICS_API VertexArray {
 public:
     VertexArray();
@@ -17,6 +20,7 @@ public:
 
     void bind() const;
     void unbind() const;
+    void setLayout(const VertexBuffer& vbo, const BufferLayout& layout);
 
     unsigned int getId() const;
 

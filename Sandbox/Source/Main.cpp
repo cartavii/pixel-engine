@@ -5,6 +5,7 @@
 #include "Graphics/VertexBuffer.hpp"
 #include "Graphics/IndexBuffer.hpp"
 #include "Graphics/VertexArray.hpp"
+#include "Graphics/BufferLayout.hpp"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -24,6 +25,14 @@ std::string readFile(const std::string& filePath) {
     buffer << file.rdbuf();
     return buffer.str();
 }
+
+struct Vertex {
+    typedef glm::vec2 Position;
+    typedef glm::vec3 Color;
+
+    Position position;
+    Color color;
+};
 
 GLuint compileShader(GLenum type, const char* source) {
     GLuint shader = glCreateShader(type);
@@ -74,28 +83,12 @@ int main() {
     window.makeContextCurrent();
     Graphics::GraphicsApi::getInstance();
     
-    glm::vec2 positions[] = {
-        glm::vec2(-0.5f, -0.5f),
-        glm::vec2( 0.5f, -0.5f),
-        glm::vec2( 0.5f,  0.5f),
-        glm::vec2(-0.5f,  0.5f)
+    Vertex vertices[] = {
+        { { -0.5f, -0.5f }, { 1.0f, 0.0f, 0.0f } },
+        { {  0.5f, -0.5f }, { 0.0f, 1.0f, 0.0f } },
+        { {  0.5f,  0.5f }, { 0.0f, 0.0f, 1.0f } },
+        { { -0.5f,  0.5f }, { 1.0f, 1.0f, 0.0f } }
     };
-    
-    glm::vec3 colors[] = {
-        glm::vec3(1.0f, 0.0f, 0.0f),
-        glm::vec3(0.0f, 1.0f, 0.0f),
-        glm::vec3(0.0f, 0.0f, 1.0f),
-        glm::vec3(1.0f, 1.0f, 0.0f)
-    };
-    
-    float vertices[4 * 5];
-    for (int i = 0; i < 4; ++i) {
-        vertices[i * 5 + 0] = positions[i].x;
-        vertices[i * 5 + 1] = positions[i].y;
-        vertices[i * 5 + 2] = colors[i].r;
-        vertices[i * 5 + 3] = colors[i].g;
-        vertices[i * 5 + 4] = colors[i].b;
-    }
     
     unsigned int indices[] = {
         0, 1, 2,
@@ -106,17 +99,16 @@ int main() {
     Graphics::VertexBuffer vbo(vertices, sizeof(vertices));
     Graphics::IndexBuffer ibo(indices, 6);
     
+    Graphics::BufferLayout layout({
+        Graphics::VertexAttribute(Graphics::ShaderDataType::Float2, "aPosition"),
+        Graphics::VertexAttribute(Graphics::ShaderDataType::Float3, "aColor")
+    });
+    
     vao.bind();
     vbo.bind();
     ibo.bind();
     
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-    
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(2 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-    
-    vbo.unbind();
+    vao.setLayout(vbo, layout);
     vao.unbind();
     
     GLuint shaderProgram = createShaderProgram("Resources/Shaders/vertex.glsl", "Resources/Shaders/fragment.glsl");

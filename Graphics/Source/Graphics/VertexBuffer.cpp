@@ -2,7 +2,7 @@
 #include <GL/glew.h>
 #include <utility>
 
-Graphics::VertexBuffer::VertexBuffer(const float* vertices, size_t size)
+Graphics::VertexBuffer::VertexBuffer(const void* vertices, size_t size)
 : m_BufferId(0) {
     glGenBuffers(1, &m_BufferId);
     glBindBuffer(GL_ARRAY_BUFFER, m_BufferId);
