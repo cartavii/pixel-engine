@@ -22,5 +22,6 @@ target_include_directories(Graphics PUBLIC
 target_compile_definitions(Graphics PRIVATE GRAPHICS_EXPORTS)
 
 target_link_libraries(Graphics PUBLIC
-    glew
+        glew
+        glm
 )

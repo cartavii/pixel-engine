@@ -6,25 +6,12 @@
 #include "Graphics/IndexBuffer.hpp"
 #include "Graphics/VertexArray.hpp"
 #include "Graphics/BufferLayout.hpp"
+#include "Graphics/Shader.hpp"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <stdexcept>
-#include <fstream>
-#include <sstream>
-#include <string>
-
-std::string readFile(const std::string& filePath) {
-    std::ifstream file(filePath);
-    if (!file.is_open()) {
-        throw std::runtime_error("Failed to open file: " + filePath);
-    }
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    return buffer.str();
-}
 
 struct Vertex {
     typedef glm::vec2 Position;
@@ -33,48 +20,6 @@ struct Vertex {
     Position position;
     Color color;
 };
-
-GLuint compileShader(GLenum type, const char* source) {
-    GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &source, nullptr);
-    glCompileShader(shader);
-    
-    GLint success;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        char infoLog[512];
-        glGetShaderInfoLog(shader, 512, nullptr, infoLog);
-        throw std::runtime_error(std::string("Shader compilation failed: ") + infoLog);
-    }
-    
-    return shader;
-}
-
-GLuint createShaderProgram(const std::string& vertexPath, const std::string& fragmentPath) {
-    std::string vertexCode = readFile(vertexPath);
-    std::string fragmentCode = readFile(fragmentPath);
-    
-    GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexCode.c_str());
-    GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentCode.c_str());
-    
-    GLuint program = glCreateProgram();
-    glAttachShader(program, vertexShader);
-    glAttachShader(program, fragmentShader);
-    glLinkProgram(program);
-    
-    GLint success;
-    glGetProgramiv(program, GL_LINK_STATUS, &success);
-    if (!success) {
-        char infoLog[512];
-        glGetProgramInfoLog(program, 512, nullptr, infoLog);
-        throw std::runtime_error(std::string("Shader program linking failed: ") + infoLog);
-    }
-    
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-    
-    return program;
-}
 
 int main() {
     Platform::PlatformApi platformApi;
@@ -111,7 +56,9 @@ int main() {
     vao.setLayout(vbo, layout);
     vao.unbind();
     
-    GLuint shaderProgram = createShaderProgram("Resources/Shaders/vertex.glsl", "Resources/Shaders/fragment.glsl");
+    Graphics::Shader shader(
+        "Resources/Shaders/vertex.glsl",
+        "Resources/Shaders/fragment.glsl");
     
     glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
     
@@ -126,9 +73,9 @@ int main() {
         transform = glm::rotate(transform, rotation, glm::vec3(0.0f, 0.0f, 1.0f));
         rotation += 0.01f;
         
-        glUseProgram(shaderProgram);
-        GLint transformLoc = glGetUniformLocation(shaderProgram, "transform");
-        glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
+        shader.use();
+        Graphics::Uniform<glm::mat4> transformUniform("transform", transform);
+        shader.setUniform(transformUniform);
         
         vao.bind();
         glDrawElements(GL_TRIANGLES, ibo.getCount(), GL_UNSIGNED_INT, 0);
@@ -136,8 +83,6 @@ int main() {
         
         window.swapBuffers();
     }
-    
-    glDeleteProgram(shaderProgram);
 
     return 0;
 }
