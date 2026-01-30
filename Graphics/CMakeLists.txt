@@ -24,4 +24,5 @@ target_compile_definitions(Graphics PRIVATE GRAPHICS_EXPORTS)
 target_link_libraries(Graphics PUBLIC
         glew
         glm
+        Platform
 )

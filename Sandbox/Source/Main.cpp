@@ -1,7 +1,6 @@
 #include "Platform/PlatformApi.hpp"
-#include "Platform/Window.hpp"
 #include "Platform/EventManager.hpp"
-#include "Graphics/GraphicsApi.hpp"
+#include "Graphics/RenderWindow.hpp"
 #include "Graphics/VertexBuffer.hpp"
 #include "Graphics/IndexBuffer.hpp"
 #include "Graphics/VertexArray.hpp"
@@ -23,65 +22,109 @@ struct Vertex {
 
 int main() {
     Platform::PlatformApi platformApi;
-    Platform::Window window(800, 600, "GLM Square Example");
+    Graphics::RenderWindow window1(800, 600, "Square");
+    Graphics::RenderWindow window2(800, 600, "Triangle");
     
-    window.makeContextCurrent();
-    Graphics::GraphicsApi::getInstance();
-    
-    Vertex vertices[] = {
+    Vertex squareVertices[] = {
         { { -0.5f, -0.5f }, { 1.0f, 0.0f, 0.0f } },
         { {  0.5f, -0.5f }, { 0.0f, 1.0f, 0.0f } },
         { {  0.5f,  0.5f }, { 0.0f, 0.0f, 1.0f } },
         { { -0.5f,  0.5f }, { 1.0f, 1.0f, 0.0f } }
     };
     
-    unsigned int indices[] = {
+    unsigned int squareIndices[] = {
         0, 1, 2,
         2, 3, 0
     };
     
-    Graphics::VertexArray vao;
-    Graphics::VertexBuffer vbo(vertices, sizeof(vertices));
-    Graphics::IndexBuffer ibo(indices, 6);
+    Vertex triangleVertices[] = {
+        { { -0.5f, -0.5f }, { 1.0f, 0.0f, 0.0f } },
+        { {  0.5f, -0.5f }, { 0.0f, 1.0f, 0.0f } },
+        { {  0.0f,  0.5f }, { 0.0f, 0.0f, 1.0f } }
+    };
+    
+    unsigned int triangleIndices[] = {
+        0, 1, 2
+    };
+    
+    // Square setup (in window1 context)
+    window1.getWindow()->makeContextCurrent();
+    Graphics::VertexArray squareVao;
+    Graphics::VertexBuffer squareVbo(squareVertices, sizeof(squareVertices));
+    Graphics::IndexBuffer squareIbo(squareIndices, 6);
     
     Graphics::BufferLayout layout({
         Graphics::VertexAttribute(Graphics::ShaderDataType::Float2, "aPosition"),
         Graphics::VertexAttribute(Graphics::ShaderDataType::Float3, "aColor")
     });
     
-    vao.bind();
-    vbo.bind();
-    ibo.bind();
+    squareVao.bind();
+    squareVbo.bind();
+    squareIbo.bind();
     
-    vao.setLayout(vbo, layout);
-    vao.unbind();
+    squareVao.setLayout(squareVbo, layout);
+    squareVao.unbind();
     
-    Graphics::Shader shader(
+    // Triangle setup (in window2 context)
+    Graphics::VertexArray triangleVao;
+    Graphics::VertexBuffer triangleVbo(triangleVertices, sizeof(triangleVertices));
+    Graphics::IndexBuffer triangleIbo(triangleIndices, 3);
+    
+    triangleVao.bind();
+    triangleVbo.bind();
+    triangleIbo.bind();
+    
+    triangleVao.setLayout(triangleVbo, layout);
+    triangleVao.unbind();
+    
+    // Load shaders in both contexts
+    Graphics::Shader shader1(
         "Resources/Shaders/vertex.glsl",
         "Resources/Shaders/fragment.glsl");
     
-    glClearColor(0.2f, 0.3f, 0.8f, 1.0f);
+    Graphics::Shader shader2(
+        "Resources/Shaders/vertex.glsl",
+        "Resources/Shaders/fragment.glsl");
     
     float rotation = 0.0f;
 
-    while (!window.shouldClose()) {
+    while (window1.isOpen() && window2.isOpen()) {
         Platform::EventManager::pollEvents();
         
-        glClear(GL_COLOR_BUFFER_BIT);
+        // Draw square in window1
+        window1.getWindow()->makeContextCurrent();
+        window1.clear(glm::vec4(0.2f, 0.3f, 0.8f, 1.0f));
         
-        glm::mat4 transform = glm::mat4(1.0f);
+        auto transform = glm::mat4(1.0f);
         transform = glm::rotate(transform, rotation, glm::vec3(0.0f, 0.0f, 1.0f));
         rotation += 0.01f;
         
-        shader.use();
+        shader1.use();
         Graphics::Uniform<glm::mat4> transformUniform("transform", transform);
-        shader.setUniform(transformUniform);
+        shader1.setUniform(transformUniform);
         
-        vao.bind();
-        glDrawElements(GL_TRIANGLES, ibo.getCount(), GL_UNSIGNED_INT, 0);
-        vao.unbind();
+        squareVao.bind();
+        glDrawElements(GL_TRIANGLES, squareIbo.getCount(), GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
         
-        window.swapBuffers();
+        window1.display();
+        
+        // Draw triangle in window2
+        window2.getWindow()->makeContextCurrent();
+        window2.clear(glm::vec4(0.8f, 0.3f, 0.2f, 1.0f));
+        
+        auto transform2 = glm::mat4(1.0f);
+        transform2 = glm::rotate(transform2, -rotation, glm::vec3(0.0f, 0.0f, 1.0f));
+        
+        shader2.use();
+        Graphics::Uniform<glm::mat4> transformUniform2("transform", transform2);
+        shader2.setUniform(transformUniform2);
+        
+        triangleVao.bind();
+        glDrawElements(GL_TRIANGLES, triangleIbo.getCount(), GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
+        
+        window2.display();
     }
 
     return 0;
