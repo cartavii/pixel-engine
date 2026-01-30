@@ -1,8 +1,10 @@
 #ifndef PLATFORM_PLATFORM_API_HPP
 #define PLATFORM_PLATFORM_API_HPP
 
+#include "Platform/Api.hpp"
+
 namespace Platform {
-class PlatformApi {
+class PLATFORM_API PlatformApi {
 public:
     PlatformApi();
     ~PlatformApi();

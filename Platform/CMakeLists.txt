@@ -15,4 +15,6 @@ target_include_directories(Platform PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Include
 )
 
+target_compile_definitions(Platform PRIVATE PLATFORM_EXPORTS)
+
 target_link_libraries(Platform PUBLIC glfw)
