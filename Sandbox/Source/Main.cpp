@@ -2,6 +2,9 @@
 #include "Platform/Window.hpp"
 #include "Platform/EventManager.hpp"
 #include "Graphics/GraphicsApi.hpp"
+#include "Graphics/VertexBuffer.hpp"
+#include "Graphics/IndexBuffer.hpp"
+#include "Graphics/VertexArray.hpp"
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
@@ -99,18 +102,13 @@ int main() {
         2, 3, 0
     };
     
-    GLuint vao, vbo, ebo;
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
+    Graphics::VertexArray vao;
+    Graphics::VertexBuffer vbo(vertices, sizeof(vertices));
+    Graphics::IndexBuffer ibo(indices, 6);
     
-    glBindVertexArray(vao);
-    
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+    vao.bind();
+    vbo.bind();
+    ibo.bind();
     
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
@@ -118,8 +116,8 @@ int main() {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(2 * sizeof(float)));
     glEnableVertexAttribArray(1);
     
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
+    vbo.unbind();
+    vao.unbind();
     
     GLuint shaderProgram = createShaderProgram("Resources/Shaders/vertex.glsl", "Resources/Shaders/fragment.glsl");
     
@@ -140,16 +138,13 @@ int main() {
         GLint transformLoc = glGetUniformLocation(shaderProgram, "transform");
         glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transform));
         
-        glBindVertexArray(vao);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-        glBindVertexArray(0);
+        vao.bind();
+        glDrawElements(GL_TRIANGLES, ibo.getCount(), GL_UNSIGNED_INT, 0);
+        vao.unbind();
         
         window.swapBuffers();
     }
     
-    glDeleteVertexArrays(1, &vao);
-    glDeleteBuffers(1, &vbo);
-    glDeleteBuffers(1, &ebo);
     glDeleteProgram(shaderProgram);
 
     return 0;
