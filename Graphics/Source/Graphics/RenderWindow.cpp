@@ -3,8 +3,8 @@
 #include <GL/glew.h>
 
 Graphics::RenderWindow::RenderWindow(int width, int height, const char* title)
-: m_Width(width)
-, m_Height(height)
+: RenderTarget(FrameBuffer::getDefault())
+, m_Size(width, height)
 , m_Window(std::make_unique<Platform::Window>(width, height, title)) {
     m_Window->makeContextCurrent();
     GraphicsApi::getInstance();
@@ -14,20 +14,11 @@ Graphics::RenderWindow::RenderWindow(int width, int height, const char* title)
 Graphics::RenderWindow::~RenderWindow() = default;
 
 void Graphics::RenderWindow::clear(const glm::vec4& color) {
-    glClearColor(color.r, color.g, color.b, color.a);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    RenderTarget::clear(color);
 }
 
 void Graphics::RenderWindow::display() {
     m_Window->swapBuffers();
-}
-
-int Graphics::RenderWindow::getWidth() const {
-    return m_Width;
-}
-
-int Graphics::RenderWindow::getHeight() const {
-    return m_Height;
 }
 
 bool Graphics::RenderWindow::isOpen() const {

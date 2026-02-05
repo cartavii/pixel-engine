@@ -64,8 +64,9 @@ int main() {
     
     squareVao.setLayout(squareVbo, layout);
     squareVao.unbind();
-    
+
     // Triangle setup (in window2 context)
+    window2.getWindow()->makeContextCurrent();
     Graphics::VertexArray triangleVao;
     Graphics::VertexBuffer triangleVbo(triangleVertices, sizeof(triangleVertices));
     Graphics::IndexBuffer triangleIbo(triangleIndices, 3);
@@ -78,10 +79,12 @@ int main() {
     triangleVao.unbind();
     
     // Load shaders in both contexts
+    window1.getWindow()->makeContextCurrent();
     Graphics::Shader shader1(
         "Resources/Shaders/vertex.glsl",
         "Resources/Shaders/fragment.glsl");
     
+    window2.getWindow()->makeContextCurrent();
     Graphics::Shader shader2(
         "Resources/Shaders/vertex.glsl",
         "Resources/Shaders/fragment.glsl");
@@ -100,11 +103,11 @@ int main() {
         rotation += 0.01f;
         
         shader1.use();
-        Graphics::Uniform<glm::mat4> transformUniform("transform", transform);
+        Graphics::Uniform transformUniform("transform", transform);
         shader1.setUniform(transformUniform);
         
         squareVao.bind();
-        glDrawElements(GL_TRIANGLES, squareIbo.getCount(), GL_UNSIGNED_INT, 0);
+        glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(squareIbo.getCount()), GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
         
         window1.display();
@@ -117,7 +120,7 @@ int main() {
         transform2 = glm::rotate(transform2, -rotation, glm::vec3(0.0f, 0.0f, 1.0f));
         
         shader2.use();
-        Graphics::Uniform<glm::mat4> transformUniform2("transform", transform2);
+        Graphics::Uniform transformUniform2("transform", transform2);
         shader2.setUniform(transformUniform2);
         
         triangleVao.bind();
