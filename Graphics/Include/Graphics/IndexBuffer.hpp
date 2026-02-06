@@ -2,30 +2,28 @@
 #define GRAPHICS_INDEXBUFFER_HPP
 
 #include "Graphics/Api.hpp"
+#include "Graphics/Resource.hpp"
 #include <cstddef>
 
 namespace Graphics {
-class GRAPHICS_API IndexBuffer {
+class GRAPHICS_API IndexBuffer : public Resource<IndexBuffer> {
 public:
     IndexBuffer(const unsigned int* indices, size_t count);
     ~IndexBuffer();
 
     IndexBuffer(const IndexBuffer&) = delete;
     IndexBuffer& operator=(const IndexBuffer&) = delete;
+    IndexBuffer(IndexBuffer&&) = delete;
+    IndexBuffer& operator=(IndexBuffer&&) = delete;
 
-    IndexBuffer(IndexBuffer&& other) noexcept;
-    IndexBuffer& operator=(IndexBuffer&& other) noexcept;
-
-    void bind() const;
-    void unbind() const;
+    void bind();
+    void unbind();
 
     unsigned int getCount() const;
-    unsigned int getId() const;
 
 private:
-    unsigned int m_BufferId;
     unsigned int m_Count;
 };
-} // namespace Graphics
+} // Graphics
 
 #endif // GRAPHICS_INDEXBUFFER_HPP

@@ -1,53 +1,28 @@
 #include "Graphics/IndexBuffer.hpp"
 #include <GL/glew.h>
-#include <utility>
 
-Graphics::IndexBuffer::IndexBuffer(const unsigned int* indices, size_t count)
-: m_BufferId(0)
-, m_Count(static_cast<unsigned int>(count)) {
-    glGenBuffers(1, &m_BufferId);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_BufferId);
+Graphics::IndexBuffer::IndexBuffer(const unsigned int* indices, const size_t count)
+: m_Count(static_cast<unsigned int>(count)) {
+    glGenBuffers(1, &m_Id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_Id);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, count * sizeof(unsigned int), indices, GL_STATIC_DRAW);
 }
 
 Graphics::IndexBuffer::~IndexBuffer() {
-    if (m_BufferId != 0) {
-        glDeleteBuffers(1, &m_BufferId);
+    if (m_Id != 0) {
+        glDeleteBuffers(1, &m_Id);
     }
 }
 
-Graphics::IndexBuffer::IndexBuffer(IndexBuffer&& other) noexcept
-: m_BufferId(other.m_BufferId)
-, m_Count(other.m_Count) {
-    other.m_BufferId = 0;
-    other.m_Count = 0;
+void Graphics::IndexBuffer::bind() {
+    if (isBound(GL_ELEMENT_ARRAY_BUFFER_BINDING)) { return; }
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_Id);
 }
 
-Graphics::IndexBuffer& Graphics::IndexBuffer::operator=(IndexBuffer&& other) noexcept {
-    if (this != &other) {
-        if (m_BufferId != 0) {
-            glDeleteBuffers(1, &m_BufferId);
-        }
-        m_BufferId = other.m_BufferId;
-        m_Count = other.m_Count;
-        other.m_BufferId = 0;
-        other.m_Count = 0;
-    }
-    return *this;
-}
-
-void Graphics::IndexBuffer::bind() const {
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_BufferId);
-}
-
-void Graphics::IndexBuffer::unbind() const {
+void Graphics::IndexBuffer::unbind() {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
 unsigned int Graphics::IndexBuffer::getCount() const {
     return m_Count;
-}
-
-unsigned int Graphics::IndexBuffer::getId() const {
-    return m_BufferId;
 }

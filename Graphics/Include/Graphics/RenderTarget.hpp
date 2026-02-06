@@ -16,6 +16,6 @@ public:
 private:
     FrameBuffer& m_FrameBuffer;
 };
-}
+} // Graphics
 
 #endif // GRAPHICS_RENDER_TARGET_HPP

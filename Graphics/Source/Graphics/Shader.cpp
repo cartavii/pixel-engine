@@ -5,57 +5,37 @@
 #include <sstream>
 #include <stdexcept>
 
-Graphics::Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath)
-: m_ProgramId(0) {
+Graphics::Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath) {
     std::string vertexCode = readFile(vertexPath);
     std::string fragmentCode = readFile(fragmentPath);
     
     unsigned int vertexShader = compileShader(GL_VERTEX_SHADER, vertexCode.c_str());
     unsigned int fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentCode.c_str());
     
-    m_ProgramId = createProgram(vertexShader, fragmentShader);
+    m_Id = createProgram(vertexShader, fragmentShader);
     
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
 }
 
 Graphics::Shader::~Shader() {
-    if (m_ProgramId != 0) {
-        glDeleteProgram(m_ProgramId);
+    if (m_Id != 0) {
+        glDeleteProgram(m_Id);
     }
-}
-
-Graphics::Shader::Shader(Shader&& other) noexcept
-: m_ProgramId(other.m_ProgramId) {
-    other.m_ProgramId = 0;
-}
-
-Graphics::Shader& Graphics::Shader::operator=(Shader&& other) noexcept {
-    if (this != &other) {
-        if (m_ProgramId != 0) {
-            glDeleteProgram(m_ProgramId);
-        }
-        m_ProgramId = other.m_ProgramId;
-        other.m_ProgramId = 0;
-    }
-    return *this;
 }
 
 void Graphics::Shader::use() {
-    glUseProgram(m_ProgramId);
+    if (isBound(GL_CURRENT_PROGRAM)) { return; }
+    glUseProgram(m_Id);
 }
 
 void Graphics::Shader::unbind() {
     glUseProgram(0);
 }
 
-unsigned int Graphics::Shader::getId() const {
-    return m_ProgramId;
-}
-
 template<typename T>
 void Graphics::Shader::setUniform(const Uniform<T>& uniform) {
-    int location = glGetUniformLocation(m_ProgramId, uniform.getName().c_str());
+    int location = glGetUniformLocation(m_Id, uniform.getName().c_str());
     if (location == -1) return;
     
     const T& value = uniform.getValue();

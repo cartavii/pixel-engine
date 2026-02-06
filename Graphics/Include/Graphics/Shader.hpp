@@ -2,20 +2,20 @@
 #define GRAPHICS_SHADER_HPP
 
 #include "Graphics/Api.hpp"
+#include "Graphics/Resource.hpp"
 #include "Graphics/Uniform.hpp"
 #include <string>
 
 namespace Graphics {
-class GRAPHICS_API Shader {
+class GRAPHICS_API Shader : public Resource<Shader> {
 public:
     Shader(const std::string& vertexPath, const std::string& fragmentPath);
     ~Shader();
 
     Shader(const Shader&) = delete;
     Shader& operator=(const Shader&) = delete;
-
-    Shader(Shader&& other) noexcept;
-    Shader& operator=(Shader&& other) noexcept;
+    Shader(Shader&&) = delete;
+    Shader& operator=(Shader&&) = delete;
 
     void use();
     void unbind();
@@ -26,14 +26,10 @@ public:
     template<typename T>
     Uniform<T> getUniform(const std::string& name, const T& defaultValue = T());
 
-    unsigned int getId() const;
-
 private:
     std::string readFile(const std::string& filePath);
     unsigned int compileShader(unsigned int type, const char* source);
     unsigned int createProgram(unsigned int vertexShader, unsigned int fragmentShader);
-
-    unsigned int m_ProgramId;
 };
 } // Graphics
 

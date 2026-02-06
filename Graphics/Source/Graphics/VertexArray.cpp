@@ -3,42 +3,26 @@
 #include "Graphics/VertexBuffer.hpp"
 #include <GL/glew.h>
 
-Graphics::VertexArray::VertexArray()
-: m_ArrayId(0) {
-    glGenVertexArrays(1, &m_ArrayId);
+Graphics::VertexArray::VertexArray() {
+    glGenVertexArrays(1, &m_Id);
 }
 
 Graphics::VertexArray::~VertexArray() {
-    if (m_ArrayId != 0) {
-        glDeleteVertexArrays(1, &m_ArrayId);
+    if (m_Id != 0) {
+        glDeleteVertexArrays(1, &m_Id);
     }
 }
 
-Graphics::VertexArray::VertexArray(VertexArray&& other) noexcept
-: m_ArrayId(other.m_ArrayId) {
-    other.m_ArrayId = 0;
+void Graphics::VertexArray::bind() {
+    if (isBound(GL_VERTEX_ARRAY_BINDING)) { return; }
+    glBindVertexArray(m_Id);
 }
 
-Graphics::VertexArray& Graphics::VertexArray::operator=(VertexArray&& other) noexcept {
-    if (this != &other) {
-        if (m_ArrayId != 0) {
-            glDeleteVertexArrays(1, &m_ArrayId);
-        }
-        m_ArrayId = other.m_ArrayId;
-        other.m_ArrayId = 0;
-    }
-    return *this;
-}
-
-void Graphics::VertexArray::bind() const {
-    glBindVertexArray(m_ArrayId);
-}
-
-void Graphics::VertexArray::unbind() const {
+void Graphics::VertexArray::unbind() {
     glBindVertexArray(0);
 }
 
-void Graphics::VertexArray::setLayout(const VertexBuffer& vbo, const BufferLayout& layout) {
+void Graphics::VertexArray::setLayout(VertexBuffer& vbo, BufferLayout& layout) {
     bind();
     vbo.bind();
     
@@ -58,8 +42,4 @@ void Graphics::VertexArray::setLayout(const VertexBuffer& vbo, const BufferLayou
     
     vbo.unbind();
     unbind();
-}
-
-unsigned int Graphics::VertexArray::getId() const {
-    return m_ArrayId;
 }

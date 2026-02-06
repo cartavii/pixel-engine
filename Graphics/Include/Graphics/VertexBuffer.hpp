@@ -2,28 +2,23 @@
 #define GRAPHICS_VERTEXBUFFER_HPP
 
 #include "Graphics/Api.hpp"
+#include "Resource.hpp"
 #include <cstddef>
 
 namespace Graphics {
-class GRAPHICS_API VertexBuffer {
+class GRAPHICS_API VertexBuffer : public Resource<VertexBuffer> {
 public:
     VertexBuffer(const void* vertices, size_t size);
     ~VertexBuffer();
 
     VertexBuffer(const VertexBuffer&) = delete;
     VertexBuffer& operator=(const VertexBuffer&) = delete;
+    VertexBuffer(VertexBuffer&&) = delete;
+    VertexBuffer& operator=(VertexBuffer&&) = delete;
 
-    VertexBuffer(VertexBuffer&& other) noexcept;
-    VertexBuffer& operator=(VertexBuffer&& other) noexcept;
-
-    void bind() const;
-    void unbind() const;
-
-    unsigned int getId() const;
-
-private:
-    unsigned int m_BufferId;
+    void bind();
+    void unbind();
 };
-} // namespace Graphics
+} // Graphics
 
 #endif // GRAPHICS_VERTEXBUFFER_HPP

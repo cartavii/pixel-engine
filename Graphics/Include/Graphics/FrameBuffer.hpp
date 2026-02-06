@@ -2,18 +2,18 @@
 #define GRAPHICS_FRAMEBUFFER_HPP
 
 #include "Graphics/Api.hpp"
+#include "Graphics/Resource.hpp"
 
 namespace Graphics {
-class GRAPHICS_API FrameBuffer {
+class GRAPHICS_API FrameBuffer : public Resource<FrameBuffer> {
 public:
     FrameBuffer();
     ~FrameBuffer();
 
     FrameBuffer(const FrameBuffer&) = delete;
+    FrameBuffer(FrameBuffer&&) = delete;
     FrameBuffer& operator=(const FrameBuffer&) = delete;
-
-    FrameBuffer(FrameBuffer&& other) noexcept;
-    FrameBuffer& operator=(FrameBuffer&& other) noexcept;
+    FrameBuffer& operator=(FrameBuffer&&) = delete;
 
     void bind();
     void unbind();
@@ -22,8 +22,6 @@ public:
 
 private:
     explicit FrameBuffer(unsigned int id);
-
-    unsigned int m_Id;
 };
 } // Graphics
 

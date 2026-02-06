@@ -31,6 +31,6 @@ private:
     std::unique_ptr<Platform::Window> m_Window;
     glm::i32vec2 m_Size;
 };
-} // namespace Graphics
+} // Graphics
 
 #endif // GRAPHICS_RENDER_WINDOW_HPP
