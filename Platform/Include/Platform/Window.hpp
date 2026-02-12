@@ -3,9 +3,16 @@
 
 #include "Platform/Api.hpp"
 
+#include <functional>
+
 struct GLFWwindow;
 
 namespace Platform {
+struct WindowSize {
+    int width;
+    int heigth;
+};
+
 class PLATFORM_API Window {
 public:
     Window(int width, int height, const char* title);
@@ -16,12 +23,19 @@ public:
 
     void makeContextCurrent();
     void swapBuffers();
-    bool shouldClose() const;
+
+    bool isOpen() const;
+    WindowSize getSize() const;
 
     GLFWwindow* getHandle() const;
 
+    void setResizeCallback(std::function<void(int, int)> callback);
+    void setFrameBufferResizeCallback(std::function<void(int, int)> callback);
+
 private:
     GLFWwindow* m_Window;
+    std::function<void(int, int)> m_ResizeCallback;
+    std::function<void(int, int)> m_FrameBufferResizeCallback;
 };
 } // namespace Platform
 

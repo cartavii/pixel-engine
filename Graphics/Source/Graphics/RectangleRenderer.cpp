@@ -40,9 +40,11 @@ void Graphics::RectangleRenderer::updateBuffers(const RectangleShape& shape) {
     m_Vao.unbind();
 }
 
-void Graphics::RectangleRenderer::render(const RectangleShape& shape) {
+void Graphics::RectangleRenderer::render(RenderTarget& renderTarget, const RectangleShape& shape) {
+    setRenderTargetActive(renderTarget);
     updateBuffers(shape);
     m_Shader.use();
+    m_Shader.setUniform(m_Shader.getUniform("u_View", renderTarget.getView().getViewMatrix()));
     m_Vao.bind();
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     m_Vao.unbind();
