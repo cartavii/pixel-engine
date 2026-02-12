@@ -8,13 +8,14 @@
 namespace Graphics {
 class GRAPHICS_API IndexBuffer : public Resource<IndexBuffer> {
 public:
+    IndexBuffer();
     IndexBuffer(const unsigned int* indices, size_t count);
     ~IndexBuffer();
 
     IndexBuffer(const IndexBuffer&) = delete;
     IndexBuffer& operator=(const IndexBuffer&) = delete;
-    IndexBuffer(IndexBuffer&&) = delete;
-    IndexBuffer& operator=(IndexBuffer&&) = delete;
+    IndexBuffer(IndexBuffer&& other) noexcept;
+    IndexBuffer& operator=(IndexBuffer&& other) noexcept;
 
     void bind();
     void unbind();

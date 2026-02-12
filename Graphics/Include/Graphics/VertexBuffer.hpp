@@ -8,13 +8,14 @@
 namespace Graphics {
 class GRAPHICS_API VertexBuffer : public Resource<VertexBuffer> {
 public:
+    VertexBuffer();
     VertexBuffer(const void* vertices, size_t size);
     ~VertexBuffer();
 
     VertexBuffer(const VertexBuffer&) = delete;
     VertexBuffer& operator=(const VertexBuffer&) = delete;
-    VertexBuffer(VertexBuffer&&) = delete;
-    VertexBuffer& operator=(VertexBuffer&&) = delete;
+    VertexBuffer(VertexBuffer&& other) noexcept;
+    VertexBuffer& operator=(VertexBuffer&& other) noexcept;
 
     void bind();
     void unbind();

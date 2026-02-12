@@ -15,8 +15,8 @@ public:
 
     VertexArray(const VertexArray&) = delete;
     VertexArray& operator=(const VertexArray&) = delete;
-    VertexArray(VertexArray&&) = delete;
-    VertexArray& operator=(VertexArray&&) = delete;
+    VertexArray(VertexArray&& other) noexcept;
+    VertexArray& operator=(VertexArray&& other) noexcept;
 
     void bind();
     void unbind();

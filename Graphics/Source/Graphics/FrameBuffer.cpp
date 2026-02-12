@@ -28,3 +28,19 @@ Graphics::FrameBuffer& Graphics::FrameBuffer::getDefault() {
 Graphics::FrameBuffer::FrameBuffer(const unsigned int id) {
     m_Id = id;
 }
+
+Graphics::FrameBuffer::FrameBuffer(FrameBuffer&& other) noexcept {
+    m_Id = other.m_Id;
+    other.m_Id = 0;
+}
+
+Graphics::FrameBuffer& Graphics::FrameBuffer::operator=(FrameBuffer&& other) noexcept {
+    if (this != &other) {
+        if (m_Id != 0) {
+            glDeleteFramebuffers(1, &m_Id);
+        }
+        m_Id = other.m_Id;
+        other.m_Id = 0;
+    }
+    return *this;
+}

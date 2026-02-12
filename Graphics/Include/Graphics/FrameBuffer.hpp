@@ -11,9 +11,9 @@ public:
     ~FrameBuffer();
 
     FrameBuffer(const FrameBuffer&) = delete;
-    FrameBuffer(FrameBuffer&&) = delete;
     FrameBuffer& operator=(const FrameBuffer&) = delete;
-    FrameBuffer& operator=(FrameBuffer&&) = delete;
+    FrameBuffer(FrameBuffer&& other) noexcept;
+    FrameBuffer& operator=(FrameBuffer&& other) noexcept;
 
     void bind();
     void unbind();

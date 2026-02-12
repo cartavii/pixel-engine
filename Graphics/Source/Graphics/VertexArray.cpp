@@ -2,6 +2,7 @@
 #include "Graphics/BufferLayout.hpp"
 #include "Graphics/VertexBuffer.hpp"
 #include <GL/glew.h>
+#include <utility>
 
 Graphics::VertexArray::VertexArray() {
     glGenVertexArrays(1, &m_Id);
@@ -20,6 +21,22 @@ void Graphics::VertexArray::bind() {
 
 void Graphics::VertexArray::unbind() {
     glBindVertexArray(0);
+}
+
+Graphics::VertexArray::VertexArray(VertexArray&& other) noexcept {
+    m_Id = other.m_Id;
+    other.m_Id = 0;
+}
+
+Graphics::VertexArray& Graphics::VertexArray::operator=(VertexArray&& other) noexcept {
+    if (this != &other) {
+        if (m_Id != 0) {
+            glDeleteVertexArrays(1, &m_Id);
+        }
+        m_Id = other.m_Id;
+        other.m_Id = 0;
+    }
+    return *this;
 }
 
 void Graphics::VertexArray::setLayout(VertexBuffer& vbo, BufferLayout& layout) {
